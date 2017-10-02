@@ -2,7 +2,7 @@
 
 Most of the work is already done for you, but there are a few things you'll have to do yourself in order to use RdbmsEventStore with Entity Framework 6.
 
-## Create an `IEvent` implementation for your data model
+### Create an `IEvent` implementation for your data model
 
 There is a default implementation as `Event<TId>` in the library, but since EF6 doesn't support generic entity types, you must create a non-generic subclass for it:
 
@@ -10,7 +10,7 @@ There is a default implementation as `Event<TId>` in the library, but since EF6 
 
 If you want to add metadata, such as the user id of the user who triggered the event, this is where you do that.
 
-## Create a `DbContext` implementation with a `DbSet<YourEventType`
+### Create a `DbContext` implementation with a `DbSet<YourEventType`
 
 This can also inherit directly from the built-in `EventStoreContext<TEvent>`:
 
@@ -21,12 +21,12 @@ This can also inherit directly from the built-in `EventStoreContext<TEvent>`:
 
 The constructor parameter is just passed along to the underlying `DbContext`. You can of course add other constructors if you need it for e.g. your design-time tooling; this variant at least works with EF Migrations.
 
-## Create the event factory and the context instance
+### Create the event factory and the context instance
 
     var context = new YourEventStoreContext();
     var eventFactory = new EventFactory<Guid, YourEventType>();
 
-## Create the Event Store
+### Create the Event Store
 
 The Entity Framework backing library includes a complete Event Store implementation, so you just need to inject its dependencies and you'll be good to go:
 
@@ -34,5 +34,4 @@ The Entity Framework backing library includes a complete Event Store implementat
         context,
         eventFactory,
         writeLock);
-
-You now have all the pieces in place to start using the Event Store. Go back to [[Getting Started]] and keep reading!
+You now have all the pieces in place to start using the Event Store. Go back to [[Getting Started|continued-using-the-event-store]] and keep reading!
