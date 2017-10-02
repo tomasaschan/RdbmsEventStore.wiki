@@ -10,11 +10,17 @@ In order to keep track of your event types, and to handle serialization and dese
 
 The predicate is optional, and only types for which it returns `true` are added to the registry.
 
+### The Event Serializer
+
+The serializer is responsible for serializing and deserializing your event payloads. The default implementation just serializes to JSON, which is probably fine for most use cases:
+
+    var serializer = new DefaultEventSerializer();
+
 ### The Event Factory
 
 RdbmsEventStore is extensible, so that you can create your own event type and add whatever metadata you need. Therefore, the implementation depends on having an _event factory_ available, which will take your event payloads, serialize them, add metadata and return an instance of the event type you'll persist. In most cases, though, you'll be fine with an event type that's just a plain implementation of the `IEvent<TId>` interface (the generic type parameter is the type of the event and stream ids), and for that case the default event factory will be enough:
 
-    var eventFactory = new DefaultEventFactory(eventRegistry);
+    var eventFactory = new DefaultEventFactory(eventRegistry, serializer);
 
 Since the event factory is responsible for the serialization, this is the class you override if you want to use a different serialization scheme.
 
@@ -65,7 +71,7 @@ However, often you won't want _all_ events from a stream for performance reasons
 
 Since the process of updating your application state based on the wrapper `TEvent` will, for each type of event, involve the same tedious process of unpacking and deserializing the payload, there is a `Materializer` class that can help you with that:
 
-    var materializer = new Materializer(eventRegistry);
+    var materializer = new Materializer(eventRegistry, serializer);
     var events = eventStore.Events(streamId);
     var state = materializer.Unfold(initialState, events, (s, e) => s.Evolve(e));
 
