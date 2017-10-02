@@ -4,7 +4,9 @@ The RdbmsEventStore has a few common components, and a few components specific t
 
 In order to keep track of your event types, and to handle serialization and deserialization of event payloads, you must build an _event registry_ for your events. In its simplest form, it is just a bi-directional dictionary between `string`s (event names) and `System.Type`s (event types). In most common use cases, you can use an `AssemblyEventRegistry`, that does a lot of the work for you:
 
-    var eventRegistry = new AssemblyEventRegistry(typeof(SomeEventType), type => type.Name.EndsWith("Event"));
+    var eventRegistry = new AssemblyEventRegistry(
+        typeof(SomeEventType),
+        type => type.Name.EndsWith("Event"));
 
 The predicate is optional, and only types for which it returns `true` are added to the registry.
 
