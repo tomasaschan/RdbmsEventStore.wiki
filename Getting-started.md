@@ -16,11 +16,22 @@ RdbmsEventStore is extensible, so that you can create your own event type and ad
 
     var eventFactory = new DefaultEventFactory(eventRegistry);
 
+Since the event factory is responsible for the serialization, this is the class you override if you want to use a different serialization scheme.
+
 ## The Write Lock
 
 In order to ensure that you don't have multiple threads adding events simultaneously, your event store should depend on the _write lock_. There is an interface `IWriteLock` and a default implementation `WriteLock` that just wraps an `AsyncLock` from [Stephen Cleary's AsyncEx suite](https://github.com/StephenCleary/AsyncEx#asynclock):
 
     var writeLock = new WriteLock();
 
+## Event Types
 
-[[Using Entity Framework 6]]
+There are two "levels" of event types in RdbmsEventStore: one of them are your own POCO events, that require no ceremony or special interfaces other than the possibility to serialize and deserialize them. The other is the wrapping implementation of `IEvent`, which carries metadata such as `EventId` and `StreamId` as well as the serialized payload from your POCO event.
+
+This is where it gets interesting, but also where we have to split up based on the backing data storage you'll be using.
+
+## Choosing a backing data store
+
+Currently, only EF6 is implemented, but there are plans for at least EF Core and SQL Server without EF as well.
+
+[[Getting Started: Using Entity Framework 6]]
