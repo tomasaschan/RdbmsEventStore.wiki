@@ -55,7 +55,7 @@ In order to write events to the store, you take a dependency on the `IEventWrite
     var event = SomeActionResultingInAnEvent(); // event is an instance of one of your POCO events
     await eventStore.Commit(streamId, versionBeforeThisEvent, event);
 
-It works with lists too, so if you have an action that results in multiple events, you can commit them in one go. The `streamId` is a way to shard the event list based on e.g. domain aggregates or features. The `versionBeforeThisEvent` is a `long` value included in the metadata of the last event you read from the store before you took the action, and is used for conflict detection (it must equal the highest version currently in the event store).
+It works with lists too, so if you have an action that results in multiple events, you can commit them in one go. The `streamId` is a way to shard the event list based on e.g. domain aggregates or features. The `versionBeforeThisEvent` is a `long` value included in the metadata of the last event you read from the store before you took the action, and is used for conflict detection (it must equal the highest version currently in the event store, for that stream).
 
 ### Reading events from the store
 
