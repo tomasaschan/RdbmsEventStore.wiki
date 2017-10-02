@@ -34,4 +34,4 @@ The Entity Framework backing library includes a complete Event Store implementat
         context,
         eventFactory,
         writeLock);
-You now have all the pieces in place to start using the Event Store. Go back to [[Getting Started|continued-using-the-event-store]] and keep reading!
+You now have all the pieces in place to start using the Event Store. Go back to [[Getting Started|Getting Started#continued-using-the-event-store]] and keep reading!
