@@ -4,7 +4,7 @@ Most of the work is already done for you, but there are a few things you'll have
 
 There is a default implementation as `Event<TId>` in the library, but since EF6 doesn't support generic entity types, you must create a non-generic subclass for it:
 
-    public class YourEventType : Event<Guid> { } // or Event<long>, or whatever ID type you want
+    public class YourEventType : Event<Guid> { } // or Event<long>, etc
 
 If you want to add metadata, such as the user id of the user who triggered the event, this is where you do that.
 
