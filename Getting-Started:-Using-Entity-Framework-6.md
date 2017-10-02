@@ -18,3 +18,19 @@ This can also inherit directly from the built-in `EventStoreContext<TEvent>`:
     }
 
 The constructor parameter is just passed along to the underlying `DbContext`. You can of course add other constructors if you need it for e.g. your design-time tooling; this variant at least works with EF Migrations.
+
+## Create the event factory and the context instance
+
+    var context = new YourEventStoreContext();
+    var eventFactory = new EventFactory<Guid, YourEventType>();
+
+## Create the Event Store
+
+The Entity Framework backing library includes a complete Event Store implementation, so you just need to inject its dependencies and you'll be good to go:
+
+    var eventStore = new EntityFrameworkEventStore<long, YourEventStoreContext, YourEventType>(
+        context,
+        eventFactory,
+        writeLock);
+
+You now have all the pieces in place to start using the Event Store. Go back to [[Getting Started]] and keep reading!
