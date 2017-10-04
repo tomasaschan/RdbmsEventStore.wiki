@@ -18,11 +18,11 @@ The serializer is responsible for serializing and deserializing your event paylo
 
 ### The Event Factory
 
-RdbmsEventStore is extensible, so that you can create your own event type and add whatever metadata you need. Therefore, the implementation depends on having an _event factory_ available, which will take your event payloads, serialize them, add metadata and return an instance of the event type you'll persist. In most cases, though, you'll be fine with an event type that's just a plain implementation of the `IEvent<TId>` interface (the generic type parameter is the type of the event and stream ids), and for that case the default event factory will be enough:
+RdbmsEventStore is extensible, so that you can create your own event type and add whatever metadata you need. Therefore, the implementation depends on having an _event factory_ available, which will take your event payloads, serialize them, add metadata and return an instance of the event type you'll persist. In most cases, though, you'll be fine with an event type that's just a plain implementation of the `IEvent<TId, TStreamId>` interface (the generic type parameters are the type of the event and stream ids), and for that case the default event factory will be enough:
 
-    var eventFactory = new DefaultEventFactory(eventRegistry, serializer);
+    var eventFactory = new DefaultEventFactory<TId, TStreamId, TEvent>(eventRegistry, serializer);
 
-Since the event factory is responsible for the serialization, this is the class you override if you want to use a different serialization scheme.
+Since the event factory is responsible for the serialization, this is the class you override if you want to use a different serialization scheme. `TEvent` here is the type of your event storage class; see [[the section on event types|Getting Started#event-types]].
 
 ### The Write Lock
 
