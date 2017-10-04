@@ -61,11 +61,11 @@ It works with lists too, so if you have an action that results in multiple event
 
 You can fetch events using the `IEventStream` interface:
 
-   var events = eventStore.Events(streamId);
+    var events = eventStore.Events(streamId);
 
 However, often you won't want _all_ events from a stream for performance reasons. There is therefore also an overload that takes a projection from `IQueryable<TEvent>` to `IQueryable<TEvent>`, which lets you filter further:
 
-   var events = eventStore.Events(streamId, es => es.Where(e => e.Timestamp > lastKnownEvent));
+    var events = eventStore.Events(streamId, es => es.Where(e => e.Timestamp > lastKnownEvent));
 
 ### Updating state of aggregates
 
