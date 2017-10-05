@@ -6,7 +6,7 @@ Hooking up your IoC container will of course look different depending on both wh
         {
             // If we don't say anything else, use any class from the RdbmsEventStore library as a singleton
             // Note that this includes the WriteLock, which absolutely *mustÄ be singleton
-            builder.RegisterAssemblyTypes(typeof(IEventStore<,>).GetTypeInfo().Assembly)
+            builder.RegisterAssemblyTypes(typeof(IEventStore<,,>).GetTypeInfo().Assembly)
                 .AsImplementedInterfaces()
                 .SingleInstance();
 
@@ -25,7 +25,7 @@ Hooking up your IoC container will of course look different depending on both wh
             // We also have to register the event factory ourselves
             // since we need to choose its generic type arguments
             builder
-                .RegisterType<EventFactory<long, Event>>()
+                .RegisterType<EventFactory<Guid, long, Event>>()
                 .AsImplementedInterfaces()
                 .SingleInstance();
 
