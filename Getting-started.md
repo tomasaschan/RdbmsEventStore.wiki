@@ -2,7 +2,7 @@ The RdbmsEventStore has a few common components, and a few components specific t
 
 [[1. Events]]  
 [[2. The Event Factory]]  
-[[3. Choosing a Storage Engine]]
+[[3. Storage Engines]]
 
 ### The Event Serializer
 
