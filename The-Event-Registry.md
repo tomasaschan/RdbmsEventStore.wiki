@@ -1,19 +1,40 @@
-The event registry keeps track of your event types and their names for you, so you can serialize the events and be confident that they can be deserialized to the same type.
+The event registry keeps track of your event types and their names for you, so you can serialize the events and be confident that they can be deserialized to the same type. Its simplest incarnation is just a wrapper around an `IReadOnlyDictionary<string, Type>`, which also caches the inverse mapping. However, most of the time you'll not want to create that dictionary manually.
 
-Its simplest incarnation is just a wrapper around an `IReadOnlyDictionary<string, Type>`, which also caches the inverse mapping. However, most of the time you'll not want to create that dictionary manually.
+### Building an event registry
 
-### The `AssemblyEventRegistry`
+You can use an `AssemblyEventRegistry`, that does a lot of the work for you:
 
-The `AssemblyEventRegistry` takes a marker type, finds the assembly containing that type, and builds a dictionary for all types in the assembly. The constructor takes two optional lambda functions: one `namer`, which decides how to derive the event name from the type (default is just `type.Name`) and one `inclusionPredicate`, which decides whether or not to include the type in the registry (default is `true`).
+    var eventRegistry = new AssemblyEventRegistry(
+        typeof(SomeEventType),
+        namer: type => type.Name,
+        inclusionPredicate: type => type.Name.EndsWith("Event"));
 
-### The `ComposedEventRegistry`
+The namer and predicate are optional, defaulting to `type => type.Name` and `type => true`.
 
-The `ComposedEventRegistry` takes a list of other event registries, and merges them. This can be used e.g. to include event types from multiple assemblies, by wrapping multiple instances of `AssemblyEventRegistry`.
+### Extending the event registry
 
-Note that if there are name collisions, the `ComposedEventRegistry` will throw an exception upon construction.
+The event registry is built to be composable, and there are a couple of classes that help you compose instances into a new registry.
 
-### The `TranslatingEventRegistry`
+#### Combining multiple registries
 
-Naming is hard. Refactoring is sometimes necessary. And sometimes you need to rename an event, even though you already have events of that type stored in the production database.
+The `ComposedEventRegistry` takes a number of registries and combines them into one. If there are multiple colliding registrations, an exception will be thrown:
 
-In order to handle that scenario, there is a `TranslatingEventRegistry`, which takes an underlying event registry and a dictionary from old to new event names and translates the event names as necessary. It supports both uni-directional translation, i.e. reading events with both old and new names while storing with the new name, and bi-directional, i.e. reading both old and new names while storing with the old name.
+    var assemblyA = new AssemblyEventRegistry(typeof(TypeFromAssemblyA));
+    var assemblyB = new AssemblyEventRegistry(typeof(TypeFromAssemblyB));
+
+    var registry = new ComposedEventRegistry(assemblyA, assemblyB);
+
+#### Translating event names
+
+If you've already stored events in your database, and you want to refactor their class names, you can utilize a translating event registry.
+
+    var assemblyRegistry = new AssemblyEventRegistry(typeof(SomeEvent), type => type.Name.EndsWith("Event"));
+    var translations = new Dictionary<string, string>
+    {
+        // If events are renamed (e.g. if switching from SimpleEventRegistry to AssemblyEventRegistry)
+        // add translations here. Example:
+        { "OldEventName", "NewEventName" }
+    };
+    var registry = new TranslatingEventRegistry(translations, assemblyRegistry, translateNewEvents: false);
+
+By default, it will read events with both the old and new names, and store them with the new name. If, for some reason, you want to keep using the old name in the database, use `translateNewEvents: true`.
