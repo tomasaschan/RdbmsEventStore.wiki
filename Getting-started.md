@@ -4,35 +4,6 @@ The RdbmsEventStore has a few common components, and a few components specific t
 2. [[The Event Factory]]  
 3. [[Storage Engines]]
 
-### The Event Serializer
-
-
-### The Event Registry
-
-In order to keep track of your event types, and to handle serialization and deserialization of event payloads, you must build an _event registry_ for your events. In its simplest form, it is just a bi-directional dictionary between `string`s (event names) and `System.Type`s (event types). In most common use cases, you can use an `AssemblyEventRegistry`, that does a lot of the work for you:
-
-    var eventRegistry = new AssemblyEventRegistry(
-        typeof(SomeEventType),
-        namer: type => type.Name,
-        inclusionPredicate: type => type.Name.EndsWith("Event"));
-
-The namer and predicate are optional, defaulting to `type => type.Name` and `type => true`.
-
-### Event
-
-If you don't want any extras, the default `IEvent<TStream>` has the following shape:
-
-    public IEvent<out TStreamId>
-    {
-        TStreamId StreamId { get; }
-        DateTimeOffset Timestamp { get; }
-        long Version { get; }
-        Type Type { get; }
-        object Payload { get; }
-    }
-
-The properties `Type` and `Object` refer to 
-
 ## Continued: using the event store
 
 You should now have been able to create an event store instance, `eventStore`.
