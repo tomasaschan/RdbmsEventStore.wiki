@@ -33,17 +33,6 @@ If you don't want any extras, the default `IEvent<TStream>` has the following sh
 
 The properties `Type` and `Object` refer to 
 
-### The Write Lock
-
-In order to ensure that you don't have multiple threads adding events simultaneously, your event store should depend on the _write lock_. There is an interface `IWriteLock` and a default implementation `WriteLock` that just wraps an `AsyncLock` from [Stephen Cleary's AsyncEx suite](https://github.com/StephenCleary/AsyncEx#asynclock):
-
-    var writeLock = new WriteLock();
-
-It is **very important** that the write-lock instance is **singleton across the application**. Otherwise, it won't do much good...
-
-
-This is where it gets interesting, but also where we have to split up based on the backing data storage you'll be using.
-
 ## Continued: using the event store
 
 You should now have been able to create an event store instance, `eventStore`.
