@@ -25,18 +25,22 @@ The constructor parameter is just passed along to the underlying `DbContext`. Yo
 
 The `EntityFrameworkEventStore` needs a couple of auxiliary types to function. If you're not customizing your event, you can use the default implementations of all of these, but if not, read more on each respective page.
 
-* [[The Event Factory]]
+* [[The Event Registry]]
 * [[The Event Serializer]]
+* [[The Event Factory]]
 * [[The Write Lock]]
 
 ### Create event store instance
 
 Usually you'll let your DI container handle this, but here's a raw sample so you know what you need.
 
-    var context = new YourEventStoreContext();
+    var eventRegistry = new AssemblyEventRegistry(typeof(SomeEventPayload));
+    var serializer = new DefaultEventSerializer<string, Event<string>, YourPersistedEvent>(eventRegistry);
+
     var eventFactory = new DefaultEventFactory<Guid, string, YourEvent>();
-    var serializer = new DefaultEventSerializer<string, Event<string>, YourPersistedEvent>();
     var writeLock = new WriteLock();
+
+    var context = new YourEventStoreContext();
     var eventStore = new EntityFrameworkEventStore<Guid, string, YourEventStoreContext, Event<string>, IEventMetadata<string>, YourPersistendEvent>(
         context,
         eventFactory,
