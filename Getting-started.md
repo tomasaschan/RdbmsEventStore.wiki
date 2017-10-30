@@ -1,28 +1,35 @@
 The RdbmsEventStore has a few common components, and a few components specific to the backing database engine.
 
+[[1. Events]]
+
+### The Event Serializer
+
+
 ### The Event Registry
 
 In order to keep track of your event types, and to handle serialization and deserialization of event payloads, you must build an _event registry_ for your events. In its simplest form, it is just a bi-directional dictionary between `string`s (event names) and `System.Type`s (event types). In most common use cases, you can use an `AssemblyEventRegistry`, that does a lot of the work for you:
 
     var eventRegistry = new AssemblyEventRegistry(
         typeof(SomeEventType),
-        type => type.Name.EndsWith("Event"));
+        namer: type => type.Name,
+        inclusionPredicate: type => type.Name.EndsWith("Event"));
 
-The predicate is optional, and only types for which it returns `true` are added to the registry.
+The namer and predicate are optional, defaulting to `type => type.Name` and `type => true`.
 
-### The Event Serializer
+### Event
 
-The serializer is responsible for serializing and deserializing your event payloads. The default implementation just serializes to JSON, which is probably fine for most use cases:
+If you don't want any extras, the default `IEvent<TStream>` has the following shape:
 
-    var serializer = new DefaultEventSerializer();
+    public IEvent<out TStreamId>
+    {
+        TStreamId StreamId { get; }
+        DateTimeOffset Timestamp { get; }
+        long Version { get; }
+        Type Type { get; }
+        object Payload { get; }
+    }
 
-### The Event Factory
-
-RdbmsEventStore is extensible, so that you can create your own event type and add whatever metadata you need. Therefore, the implementation depends on having an _event factory_ available, which will take your event payloads, serialize them, add metadata and return an instance of the event type you'll persist. In most cases, though, you'll be fine with an event type that's just a plain implementation of the `IEvent<TId, TStreamId>` interface (the generic type parameters are the type of the event and stream ids), and for that case the default event factory will be enough:
-
-    var eventFactory = new DefaultEventFactory<TId, TStreamId, TEvent>(eventRegistry, serializer);
-
-Since the event factory is responsible for the serialization, this is the class you override if you want to use a different serialization scheme. `TEvent` here is the type of your event storage class; see [[the section on event types|Getting Started#event-types]].
+The properties `Type` and `Object` refer to 
 
 ### The Write Lock
 
@@ -32,9 +39,6 @@ In order to ensure that you don't have multiple threads adding events simultaneo
 
 It is **very important** that the write-lock instance is **singleton across the application**. Otherwise, it won't do much good...
 
-### Event Types
-
-There are two "levels" of event types in RdbmsEventStore: one of them are your own POCO events, that require no ceremony or special interfaces other than the possibility to serialize and deserialize them. The other is the wrapping implementation of `IEvent`, which carries metadata such as `EventId` and `StreamId` as well as the serialized payload from your POCO event.
 
 This is where it gets interesting, but also where we have to split up based on the backing data storage you'll be using.
 
