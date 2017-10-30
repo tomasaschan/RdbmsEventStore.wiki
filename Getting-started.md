@@ -1,7 +1,7 @@
 The RdbmsEventStore has a few common components, and a few components specific to the backing database engine.
 
 [[1. Events]]  
-[[2. The Event Factory]]
+[[2. The Event Factory]]  
 [[3. Choosing a Storage Engine]]
 
 ### The Event Serializer
@@ -43,12 +43,6 @@ It is **very important** that the write-lock instance is **singleton across the 
 
 
 This is where it gets interesting, but also where we have to split up based on the backing data storage you'll be using.
-
-## Choosing a backing data store
-
-Currently, only EF6 is implemented, but there are plans for at least EF Core and SQL Server without EF as well. From here, continue the guide that's appropriate for your backing store, and then come back here for the final notes.
-
-[[Getting Started: Using Entity Framework 6]]
 
 ## Continued: using the event store
 
