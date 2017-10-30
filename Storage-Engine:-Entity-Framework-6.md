@@ -1,5 +1,3 @@
-(If you haven't read [[Getting Started]] yet, start there and come back here after you've read the intro there.)
-
 Most of the work is already done for you, but there are a few things you'll have to do yourself in order to use RdbmsEventStore with Entity Framework 6.
 
 ### Create an `IEvent` implementation for your data model
