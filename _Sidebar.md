@@ -7,7 +7,7 @@
 5. [[Reading Events]]
 6. [[Hooking up your IoC Container]]
 
-[[Reference]]:
+Reference:
 
 Basics:
 [[Events]]
