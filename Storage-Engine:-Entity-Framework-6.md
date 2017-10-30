@@ -1,36 +1,44 @@
 Most of the work is already done for you, but there are a few things you'll have to do yourself in order to use RdbmsEventStore with Entity Framework 6.
 
-### Create an `IEvent` implementation for your data model
+### Create an `IPersistedEvent` implementation for your data model
 
-There is a default implementation as `Event<TId, TStreamId>` in the library, but since EF6 doesn't support generic entity types, you must create a non-generic subclass for it:
+In addition to the `IEvent<TStreamId>` interface and its default implementation `Event<TStreamId>`, which had a `Type` and an `object` representing your event payload, you also need an implementation of `IPersistedEvent<TId, TStreamId>`, which instead has a `string` and a `byte[]`, representing the serialized payload. The generic type parameter `TId` in `IPersistedEvent<TId, TStreamId>` indicates the primary key type in the table where you'll store your events.
 
-    public class YourEventType : Event<Guid, string> { } // or Event<long, long>, etc
+There is a default implementation `EntityFrameworkEvent<TId, TStreamId>` in the library, but since EF6 doesn't support generic entity types, you must create a non-generic subclass for it:
 
-The id types can be the same or not, it's entirely up to you. If you want to add metadata, such as the user id of the user who triggered the event, this is where you do that.
+    public class YourPersistedEvent : EntityFrameworkEvent<Guid, string> { } // or Event<long, long>, etc
 
-### Create a `DbContext` implementation with a `DbSet<YourEventType>`
+The id types can be the same or not, it's entirely up to you. If you want to add metadata, such as the user id of the user who triggered the event, you have to create child types including that data.
+
+### Create a `DbContext` implementation with a `DbSet<YourPersistedEvent>`
 
 This can also inherit directly from the built-in `EventStoreContext<TEvent>`:
 
-    public class YourEventStoreContext : EventStoreContext<YourEventType>
+    public class YourEventStoreContext : EventStoreContext<YourPersistedEvent>
     {
         public YourEventStoreContext() : base("name=NameOfYourConnectionString") { }
     }
 
 The constructor parameter is just passed along to the underlying `DbContext`. You can of course add other constructors if you need it for e.g. your design-time tooling; this variant at least works with EF Migrations.
 
-### Create the event factory and the context instance
+### Create the auxiliary types (or use the defaults)
+
+The `EntityFrameworkEventStore` needs a couple of auxiliary types to function. If you're not customizing your event, you can use the default implementations of all of these, but if not, read more on each respective page.
+
+* [[The Event Factory]]
+* [[The Event Serializer]]
+* [[The Write Lock]]
+
+### Create event store instance
+
+Usually you'll let your DI container handle this, but here's a raw sample so you know what you need.
 
     var context = new YourEventStoreContext();
-    var eventFactory = new EventFactory<Guid, string, YourEventType>();
-
-### Create the Event Store
-
-The Entity Framework backing library includes a complete Event Store implementation, so you just need to inject its dependencies and you'll be good to go:
-
-    var eventStore = new EntityFrameworkEventStore<Guid, string, YourEventStoreContext, YourEventType>(
+    var eventFactory = new DefaultEventFactory<Guid, string, YourEvent>();
+    var serializer = new DefaultEventSerializer<string, Event<string>, YourPersistedEvent>();
+    var writeLock = new WriteLock();
+    var eventStore = new EntityFrameworkEventStore<Guid, string, YourEventStoreContext, Event<string>, IEventMetadata<string>, YourPersistendEvent>(
         context,
         eventFactory,
-        writeLock);
-
-You now have all the pieces in place to start using the Event Store. Go back to [[Getting Started|Getting Started#continued-using-the-event-store]] and keep reading!
+        writeLock,
+        serializer);
