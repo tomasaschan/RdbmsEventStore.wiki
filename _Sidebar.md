@@ -1,4 +1,4 @@
-#Getting Started:
+# Getting Started:
  
 1. [[Events]]
 2. [[The Event Factory]]
@@ -7,18 +7,18 @@
 5. [[Reading Events]]
 6. [[Hooking up your IoC Container]]
 
-#Reference:
+# Reference:
 
-##Basics:  
+## Basics:  
 [[Events]]
 [[Reading Events]]
 [[Writing Events]]
 
-##Setup and configuration:
+## Setup and configuration:
 [[Factories|The Event Factory]]
 [[Registries|The Event Registry]]
 [[Serializers|The Event Serializer]]
 [[Write Locks|The Write Lock]]
 
-##Storage engines:
+## Storage engines:
 [[Entity Framework 6|Storage Engine: Entity Framework 6]]
