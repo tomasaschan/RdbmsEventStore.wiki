@@ -21,5 +21,5 @@
 [[Write Locks|The Write Lock]]
 
 ## Storage engines:
-[[Entity Framework 6|Storage Engine: Entity Framework 6]]
+[[Entity Framework 6|Storage Engine: Entity Framework 6]]  
 [[EF Core|Storage Engine: EF Core]]
